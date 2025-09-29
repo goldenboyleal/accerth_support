@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accerth Support - Chamado Enviado</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='confirmacao.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="logo">
+            <h1>Accerth Support - Chamado Enviado</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="confirmation">
+            <h2><i class="fas fa-check-circle"></i> Chamado Enviado com Sucesso!</h2>
+            <p>Obrigado por entrar em contato com o departamento de TI <strong>{{ departamento }}</strong>.</p>
+            <p><strong>Título:</strong> {{ titulo }}</p>
+            <p>Você receberá uma confirmação por e-mail em breve.</p>
+            <div class="form-buttons">
+                <a href="{{ url_for('index') }}" class="btn-primary"><i class="fas fa-home"></i> Voltar ao Início</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

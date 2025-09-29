@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abrir Chamado</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chamado.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="logo-container">
+            <h1>Suporte TI Accerth</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <form action="{{ url_for('enviar_chamado') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="departamento" value="{{ departamento }}">
+
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Seu E-mail:</label>
+                <input type="email" id="email" name="email" required placeholder="exemplo@empresa.com">
+            </div>
+
+            <div class="form-group">
+                <label for="solicitante"><i class="fas fa-user"></i> Solicitante:</label>
+                <input type="text" id="solicitante" name="solicitante" required placeholder="Seu nome completo">
+            </div>
+
+            <div class="form-group">
+                <label for="prioridade"><i class="fas fa-exclamation-circle"></i> Prioridade:</label>
+                <select id="prioridade" name="prioridade" required>
+                    <option value="">Selecione...</option>
+                    <option value="Baixa">Baixa</option>
+                    <option value="Média">Média</option>
+                    <option value="Alta">Alta</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="unidade"><i class="fas fa-map-marker-alt"></i> Unidade:</label>
+                <input type="text" id="unidade" name="localidade" value="{{ unidade }}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="titulo"><i class="fas fa-heading"></i> Título do Chamado:</label>
+                <input type="text" id="titulo" name="titulo" required placeholder="Breve descrição do problema">
+            </div>
+
+            <div class="form-group">
+                <label for="descricao"><i class="fas fa-comment-dots"></i> Descrição Detalhada:</label>
+                <textarea id="descricao" name="descricao" rows="6" required placeholder="Descreva com detalhes o problema encontrado"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="anexo" class="file-label"><i class="fas fa-paperclip"></i> Anexar Arquivo</label>
+                <input type="file" id="anexo" name="anexo" accept=".pdf,.jpg,.jpeg,.png" hidden>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Enviar Chamado</button>
+                <a href="{{ url_for('index') }}" class="btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

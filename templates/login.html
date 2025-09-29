@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('pt') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Login</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header class="top-bar">
+        <div class="logo-container">
+            <a href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='imagens/accerth.logo-removebg-preview (1).png') }}" alt="Logo Accerth" class="logo-img">
+            </a>
+        </div>
+        <nav class="top-links">
+            {% if user %}
+                <a href="{{ url_for('meus_chamados') }}" data-i18n="nav.chamados">Chamados</a>
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" data-i18n="nav.sobre">Sobre</a>
+                <a href="{{ url_for('logout') }}" data-i18n="nav.logout">Logout ({{ user }})</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="active" data-i18n="nav.login">Login</a>
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" data-i18n="nav.sobre">Sobre</a>
+            {% endif %}
+        </nav>
+        <div class="right-container">
+            <div class="language-switcher">
+                <input type="checkbox" id="language-toggle" {{ 'checked' if lang == 'en' else '' }}>
+                <label for="language-toggle" class="toggle-switch">
+                    <span class="toggle-text pt">PT</span>
+                    <span class="toggle-text en">EN</span>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="site-link">
+                <a href="https://www.accerth.com" target="_blank" data-i18n="site_link">Acesse também: SITE ACCERTH</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mensagens Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {% if message in ['Você saiu com sucesso.', 'You have logged out successfully.'] %}flash-logout{% elif category == 'error' %}flash-error{% else %}flash-success{% endif %}" data-message-id="flash-{{ loop.index }}">
+                    <span class="flash-content">{{ message }}</span>
+                    <button class="flash-close" onclick="closeFlash('flash-{{ loop.index }}')"><i class="fas fa-times"></i></button>
+                    <div class="flash-progress"></div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Formulário de Login -->
+    <section class="login-container">
+        <div class="login-card">
+            <h2 class="login-title" data-i18n="login.title">Faça seu Login</h2>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="login-content">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" placeholder="{{ 'Usuário' if lang == 'pt' else 'Username' }}" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" placeholder="{{ 'Senha' if lang == 'pt' else 'Password' }}" required>
+                    </div>
+                    <button type="submit" class="btn-login" data-i18n="login.button">Entrar <i class="fas fa-arrow-right"></i></button>
+                    <a href="#" class="forgot-password" data-i18n="forgot_password">Esqueceu a senha?</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <div class="contatos" id="contato">
+                <h3 data-i18n="footer.contact.title">Contato</h3>
+                <p><i class="fas fa-map-marker-alt"></i> <span data-i18n="footer.contact.address">R. José Rosé Bonifácio, 1050, Todos os Santos, RJ</span></p>
+                <p><i class="fas fa-phone"></i> <span data-i18n="footer.contact.phone">(21) 99429-3841</span></p>
+                <p><i class="fas fa-envelope"></i> <span data-i18n="footer.contact.email">suporteti@accerth.com</span></p>
+            </div>
+            <div class="mapa">
+                <h3 data-i18n="footer.map.title">Localização</h3>
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3675.687164439799!2d-43.28665602386888!3d-22.888011979268345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x997d7ba7e8cc89%3A0x61691e3d1df4681b!2sCondom%C3%ADnio%20Dom%20Offices!5e0!3m2!1spt-BR!2sbr!4v1752067711429!5m2!1spt-BR!2sbr"
+                    width="100%" height="300" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+        </div>
+        <div class="rodape-copy">
+            <p data-i18n="footer.copyright">© 2025 Accerth - Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dicionário de traduções
+        const translations = {
+            pt: {
+                title: "Login",
+                site_link: "Acesse também: SITE ACCERTH",
+                nav: {
+                    chamados: "Chamados",
+                    contato: "Contato",
+                    sobre: "Sobre",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                login: {
+                    title: "Faça seu Login",
+                    button: "Entrar"
+                },
+                forgot_password: "Esqueceu a senha?",
+                footer: {
+                    contact: {
+                        title: "Contato",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "suporteti@accerth.com"
+                    },
+                    map: {
+                        title: "Localização"
+                    },
+                    copyright: "© 2025 Accerth - Todos os direitos reservados."
+                }
+            },
+            en: {
+                title: "Login",
+                site_link: "Also access: ACCERTH WEBSITE",
+                nav: {
+                    chamados: "Tickets",
+                    contato: "Contact",
+                    sobre: "About",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                login: {
+                    title: "Log In",
+                    button: "Sign In"
+                },
+                forgot_password: "Forgot Password?",
+                footer: {
+                    contact: {
+                        title: "Contact",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "supportit@accerth.com"
+                    },
+                    map: {
+                        title: "Location"
+                    },
+                    copyright: "© 2025 Accerth - All rights reserved."
+                }
+            }
+        };
+
+        // Função para aplicar traduções
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations[lang];
+                keys.forEach(k => value = value[k]);
+                element.textContent = value;
+            });
+            document.title = translations[lang].title;
+            document.documentElement.lang = lang;
+            document.querySelector('input[name="username"]').placeholder = lang === 'pt' ? 'Usuário' : 'Username';
+            document.querySelector('input[name="password"]').placeholder = lang === 'pt' ? 'Senha' : 'Password';
+        }
+
+        // Função para atualizar o toggle
+        function updateLanguageToggle(lang) {
+            const toggle = document.getElementById('language-toggle');
+            toggle.checked = lang === 'en';
+        }
+
+        // Carregar idioma salvo ou padrão (pt)
+        const savedLang = localStorage.getItem('language') || 'pt';
+        applyTranslations(savedLang);
+        updateLanguageToggle(savedLang);
+
+        // Evento de mudança no toggle
+        document.getElementById('language-toggle').addEventListener('change', (e) => {
+            const lang = e.target.checked ? 'en' : 'pt';
+            localStorage.setItem('language', lang);
+            applyTranslations(lang);
+            updateLanguageToggle(lang);
+        });
+
+        // Mensagens Flash
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach((message) => {
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 5000);
+                const progressBar = message.querySelector('.flash-progress');
+                progressBar.style.animation = 'progress 5s linear forwards';
+            });
+        });
+
+        function closeFlash(messageId) {
+            const message = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (message) {
+                message.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

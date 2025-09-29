@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('pt') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Sobre</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sobre.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header class="top-bar">
+        <div class="logo-container">
+            <a href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='imagens/accerth.logo-removebg-preview (1).png') }}" alt="Logo Accerth" class="logo-img">
+            </a>
+        </div>
+        <nav class="top-links">
+            {% if user %}
+                <a href="{{ url_for('meus_chamados') }}" data-i18n="nav.chamados">Chamados</a>
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" class="active" data-i18n="nav.sobre">Sobre</a>
+                <a href="{{ url_for('logout') }}" data-i18n="nav.logout">Logout ({{ user }})</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" data-i18n="nav.login">Login</a>
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" class="active" data-i18n="nav.sobre">Sobre</a>
+            {% endif %}
+        </nav>
+        <div class="right-container">
+            <div class="language-switcher">
+                <input type="checkbox" id="language-toggle" {{ 'checked' if lang == 'en' else '' }}>
+                <label for="language-toggle" class="toggle-switch">
+                    <span class="toggle-text pt">PT</span>
+                    <span class="toggle-text en">EN</span>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="site-link">
+                <a href="https://www.accerth.com" target="_blank" data-i18n="site_link">Acesse também: SITE ACCERTH</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Imagem Hero com Gradiente Fade -->
+    <section class="hero-sobre">
+        <img src="{{ url_for('static', filename='imagens/imagem_sobre.jpg') }}" alt="Imagem Sobre Accerth">
+    </section>
+
+    <!-- Conteúdo Sobre -->
+    <section class="sobre-content">
+        <h1 data-i18n="about.main_title">Suporte TI Accerth: Seu Suporte Técnico de Confiança</h1>
+        <p data-i18n="about.intro">O Suporte TI Accerth é o setor de tecnologia da informação da Accerth, criado para registrar todas as suas demandas de TI e oferecer soluções rápidas e eficazes. Estamos aqui para garantir que seus sistemas e equipamentos funcionem sem interrupções, com um suporte técnico ágil e dedicado, resolvendo qualquer problema com precisão e cuidado.</p>
+
+        <h2 data-i18n="about.services_title">Nosso Suporte Técnico</h2>
+        <p data-i18n="about.services_content1">Registro de Demandas: Cada solicitação é cuidadosamente registrada em nossa plataforma, permitindo um acompanhamento transparente e organizado do início ao fim.</p>
+        <p data-i18n="about.services_content2">Resolução de Problemas: Nossa equipe técnica diagnostica e corrige rapidamente falhas em software, hardware ou conectividade, mantendo sua operação fluida.</p>
+        <p data-i18n="about.services_content3">Atendimento Flexível: Oferecemos suporte remoto para soluções imediatas e atendimento presencial quando necessário, sempre priorizando sua conveniência.</p>
+        <p data-i18n="about.services_content4">Monitoramento Contínuo: Acompanhamos seus sistemas proativamente para identificar e resolver potenciais problemas antes que impactem seu dia a dia.</p>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <div class="contatos" id="contato">
+                <h3 data-i18n="footer.contact.title">Contato</h3>
+                <p><i class="fas fa-map-marker-alt"></i> <span data-i18n="footer.contact.address">R. José Rosé Bonifácio, 1050, Todos os Santos, RJ</span></p>
+                <p><i class="fas fa-phone"></i> <span data-i18n="footer.contact.phone">(21) 99429-3841</span></p>
+                <p><i class="fas fa-envelope"></i> <span data-i18n="footer.contact.email">suporteti@accerth.com</span></p>
+            </div>
+            <div class="mapa">
+                <h3 data-i18n="footer.map.title">Localização</h3>
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3675.687164439799!2d-43.28665602386888!3d-22.888011979268345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x997d7ba7e8cc89%3A0x61691e3d1df4681b!2sCondom%C3%ADnio%20Dom%20Offices!5e0!3m2!1spt-BR!2sbr!4v1752067711429!5m2!1spt-BR!2sbr"
+                    width="100%" height="300" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+        </div>
+        <div class="rodape-copy">
+            <p data-i18n="footer.copyright">© 2025 Accerth - Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dicionário de traduções
+        const translations = {
+            pt: {
+                title: "Sobre",
+                site_link: "Acesse também: SITE ACCERTH",
+                nav: {
+                    chamados: "Chamados",
+                    contato: "Contato",
+                    sobre: "Sobre",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                about: {
+                    main_title: "Suporte TI Accerth: Seu Suporte Técnico de Confiança",
+                    intro: "O Suporte TI Accerth é o setor de tecnologia da informação da Accerth, criado para registrar todas as suas demandas de TI e oferecer soluções rápidas e eficazes. Estamos aqui para garantir que seus sistemas e equipamentos funcionem sem interrupções, com um suporte técnico ágil e dedicado, resolvendo qualquer problema com precisão e cuidado.",
+                    services_title: "Nosso Suporte Técnico",
+                    services_content1: "Registro de Demandas: Cada solicitação é cuidadosamente registrada em nossa plataforma, permitindo um acompanhamento transparente e organizado do início ao fim.",
+                    services_content2: "Resolução de Problemas: Nossa equipe técnica diagnostica e corrige rapidamente falhas em software, hardware ou conectividade, mantendo sua operação fluida.",
+                    services_content3: "Atendimento Flexível: Oferecemos suporte remoto para soluções imediatas e atendimento presencial quando necessário, sempre priorizando sua conveniência.",
+                    services_content4: "Monitoramento Contínuo: Acompanhamos seus sistemas proativamente para identificar e resolver potenciais problemas antes que impactem seu dia a dia."
+                },
+                footer: {
+                    contact: {
+                        title: "Contato",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "suporteti@accerth.com"
+                    },
+                    map: {
+                        title: "Localização"
+                    },
+                    copyright: "© 2025 Accerth - Todos os direitos reservados."
+                }
+            },
+            en: {
+                title: "About",
+                site_link: "Also access: ACCERTH WEBSITE",
+                nav: {
+                    chamados: "Tickets",
+                    contato: "Contact",
+                    sobre: "About",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                about: {
+                    main_title: "Accerth IT Support: Your Trusted Technical Support",
+                    intro: "Accerth IT Support is the information technology department of Accerth, designed to record all your IT demands and provide fast, effective solutions. We are here to ensure your systems and equipment run seamlessly, with agile and dedicated technical support, resolving any issue with precision and care.",
+                    services_title: "Our Technical Support",
+                    services_content1: "Demand Registration: Every request is carefully logged on our platform, enabling transparent and organized tracking from start to finish.",
+                    services_content2: "Problem Resolution: Our technical team quickly diagnoses and fixes issues with software, hardware, or connectivity, keeping your operations smooth.",
+                    services_content3: "Flexible Support: We offer remote support for immediate solutions and on-site assistance when needed, always prioritizing your convenience.",
+                    services_content4: "Continuous Monitoring: We proactively monitor your systems to identify and resolve potential issues before they impact your daily operations."
+                },
+                footer: {
+                    contact: {
+                        title: "Contact",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "supportit@accerth.com"
+                    },
+                    map: {
+                        title: "Location"
+                    },
+                    copyright: "© 2025 Accerth - All rights reserved."
+                }
+            }
+        };
+
+        // Função para aplicar traduções
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations[lang];
+                keys.forEach(k => value = value[k]);
+                element.textContent = value;
+            });
+            document.title = translations[lang].title;
+            document.documentElement.lang = lang;
+        }
+
+        // Função para atualizar o toggle
+        function updateLanguageToggle(lang) {
+            const toggle = document.getElementById('language-toggle');
+            toggle.checked = lang === 'en';
+        }
+
+        // Carregar idioma salvo ou padrão (pt)
+        const savedLang = localStorage.getItem('language') || 'pt';
+        applyTranslations(savedLang);
+        updateLanguageToggle(savedLang);
+
+        // Evento de mudança no toggle
+        document.getElementById('language-toggle').addEventListener('change', (e) => {
+            const lang = e.target.checked ? 'en' : 'pt';
+            localStorage.setItem('language', lang);
+            applyTranslations(lang);
+            updateLanguageToggle(lang);
+        });
+    </script>
+</body>
+</html>

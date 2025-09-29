@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('pt') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Chamados - {{ unidade }}</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chamados.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="logo-container">
+            <a href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='imagens/accerth.logo-removebg-preview (1).png') }}" alt="Logo Accerth" class="logo-img">
+            </a>
+        </div>
+        <nav class="top-links">
+            <a href="{{ url_for('index') }}" data-i18n="nav.home">Home</a>
+            <a href="{{ url_for('meus_chamados') }}" data-i18n="nav.my_tickets">Meus Chamados</a>
+            <a href="{{ url_for('logout') }}" data-i18n="nav.logout">Logout</a>
+        </nav>
+        <div class="right-container">
+            <div class="language-switcher">
+                <input type="checkbox" id="language-toggle" {{ 'checked' if lang == 'en' else '' }}>
+                <label for="language-toggle" class="toggle-switch">
+                    <span class="toggle-text pt">PT</span>
+                    <span class="toggle-text en">EN</span>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <section class="departamentos-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if message not in ['Login realizado com sucesso!', 'Você saiu com sucesso.', 'Login successful!', 'You have logged out successfully.'] %}
+                        <div class="flash-message {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}" data-message-id="flash-{{ loop.index }}">
+                            <span class="flash-content">{{ message }}</span>
+                            <button class="flash-close" onclick="closeFlash('flash-{{ loop.index }}')"><i class="fas fa-times"></i></button>
+                            <div class="flash-progress"></div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2 class="login-title" data-i18n="subtitle">Chamados - {{ unidade }}</h2>
+        {% if chamados %}
+        <table class="chamados-table">
+            <thead>
+                <tr>
+                    <th data-i18n="table.id">ID</th>
+                    <th data-i18n="table.title">Título</th>
+                    <th data-i18n="table.solicitante">Solicitante</th>
+                    <th data-i18n="table.priority">Prioridade</th>
+                    <th data-i18n="table.email">E-mail</th>
+                    <th data-i18n="table.anexo">Anexo</th>
+                    <th data-i18n="table.status">Status</th>
+                    <th data-i18n="table.responsible">Responsável</th>
+                    <th data-i18n="table.created_at">Data de Criação</th>
+                    <th data-i18n="table.details">Detalhes</th>
+                    {% if is_admin %}
+                    <th data-i18n="table.actions">Ações</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for chamado in chamados %}
+                {% set chamado_id = chamado['id'] %}
+                <tr class="chamado-row">
+                    <td>#{{ chamado_id }}</td>
+                    <td>{{ chamado['titulo'] }}</td>
+                    <td>{{ chamado['solicitante'] }}</td>
+                    <td class="prioridade-{{ chamado['prioridade_normalized'] }}">{{ chamado['prioridade'] }}</td>
+                    <td>{{ chamado['email_usuario'] }}</td>
+                    <td>
+                        {% if chamado['anexo'] %}
+                        <a href="{{ url_for('static', filename='uploads/' + chamado['anexo']) }}" target="_blank" data-i18n="table.view_anexo">Visualizar</a>
+                        {% else %}
+                        {{ 'Nenhum' if lang == 'pt' else 'None' }}
+                        {% endif %}
+                    </td>
+                    <td class="status-{{ chamado['status_normalized'] }}">{{ chamado['status'] or ('Pendente' if lang == 'pt' else 'Pending') }}</td>
+                    <td>{{ chamado['responsavel'] or ('Não atribuído' if lang == 'pt' else 'Not assigned') }}</td>
+                    <td>{{ chamado['data_criacao'] }}</td>
+                    <td><span class="toggle-descricao" onclick="toggleDescricao({{ chamado_id | safe }})" data-i18n="table.toggle_details">Exibir/Ocultar</span></td>
+                    {% if is_admin %}
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('editar_chamado', id=chamado_id) }}" class="edit-icon" title="{{ 'Editar chamado' if lang == 'pt' else 'Edit ticket' }}"><i class="fas fa-edit"></i></a>
+                            <form action="{{ url_for('excluir_chamado', id=chamado_id) }}" method="POST" style="display: inline;" onsubmit="return confirm('{{ 'Tem certeza que deseja excluir este chamado?' if lang == 'pt' else 'Are you sure you want to delete this ticket?' }}');">
+                                <button type="submit" class="delete-icon" title="{{ 'Excluir chamado' if lang == 'pt' else 'Delete ticket' }}"><i class="fas fa-trash-alt"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                <tr class="descricao" id="descricao-{{ chamado_id | safe }}" style="display: none;">
+                    <td colspan="{% if is_admin %}11{% else %}10{% endif %}">
+                        <div class="chamado-details-container">
+                            <div class="details-column left-column">
+                                <div class="detail-box">
+                                    <strong data-i18n="table.description_label">Descrição:</strong>
+                                    <p>{{ chamado['descricao'] }}</p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.location_label">Localidade:</strong>
+                                    <p>{{ chamado['localidade'] }}</p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.solicitante_label">Solicitante:</strong>
+                                    <p>{{ chamado['solicitante'] }}</p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.anexo_label">Anexo:</strong>
+                                    <p>
+                                        {% if chamado['anexo'] %}
+                                        <a href="{{ url_for('static', filename='uploads/' + chamado['anexo']) }}" target="_blank">{{ chamado['anexo'] }}</a>
+                                        {% else %}
+                                        {{ 'Nenhum' if lang == 'pt' else 'None' }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.status_label">Status:</strong>
+                                    <p>{{ chamado['status'] or ('Pendente' if lang == 'pt' else 'Pending') }}</p>
+                                </div>
+                            </div>
+                            <div class="details-column right-column">
+                                <div class="detail-box">
+                                    <strong data-i18n="table.responsible_label">Responsável:</strong>
+                                    <p>{{ chamado['responsavel'] or ('Não atribuído' if lang == 'pt' else 'Not assigned') }}</p>
+                                </div>
+                                {% if chamado['solucao'] %}
+                                <div class="detail-box">
+                                    <strong data-i18n="table.solution_label">Solução:</strong>
+                                    <p>{{ chamado['solucao'] }}</p>
+                                </div>
+                                {% endif %}
+                                <div class="detail-box">
+                                    <strong data-i18n="table.deadline_label">Prazo Limite:</strong>
+                                    <p>{{ chamado['deadline_time'] or ('Não definido' if lang == 'pt' else 'Not defined') }}</p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.time_remaining_label">Tempo Restante:</strong>
+                                    <p><span id="tempo-restante-{{ chamado_id }}">{{ chamado['tempo_restante'] }}</span></p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.attendance_time_label">Tempo em Atendimento:</strong>
+                                    <p><span id="timer-{{ chamado_id }}">{{ chamado['elapsed_time'] }}</span></p>
+                                </div>
+                                <div class="detail-box">
+                                    <strong data-i18n="table.total_attendance_time_label">Tempo Total do Chamado:</strong>
+                                    <p><span id="total-time-{{ chamado_id }}">{{ chamado['total_attendance_time'] }}</span></p>
+                                </div>
+                                {% if is_admin and chamado['status'] == 'Em Atendimento' %}
+                                <div class="detail-box">
+                                    <div class="timer-controls">
+                                        <button onclick="controlTimer({{ chamado_id }}, '{{ 'pause' if not chamado['paused'] else 'start' }}')" class="timer-btn">
+                                            {{ 'Pausar' if not chamado['paused'] else 'Iniciar' if lang == 'pt' else 'Pause' if not chamado['paused'] else 'Start' }}
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-chamados" data-i18n="table.no_tickets">Nenhum chamado encontrado para a unidade {{ unidade }}.</p>
+        {% endif %}
+    </section>
+
+    <script>
+        // Função para formatar segundos em HH:MM:SS
+        function formatTime(seconds) {
+            if (seconds <= 0) return "00:00:00";
+            const hours = Math.floor(seconds / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${hours}:${minutes}:${secs}`;
+        }
+
+        // Dicionário de traduções
+        const translations = {
+            pt: {
+                title: "Chamados - {{ unidade }}",
+                subtitle: "Chamados - {{ unidade }}",
+                nav: {
+                    home: "Home",
+                    my_tickets: "Meus Chamados",
+                    logout: "Logout"
+                },
+                table: {
+                    id: "ID",
+                    title: "Título",
+                    solicitante: "Solicitante",
+                    priority: "Prioridade",
+                    email: "E-mail",
+                    anexo: "Anexo",
+                    view_anexo: "Visualizar",
+                    status: "Status",
+                    responsible: "Responsável",
+                    created_at: "Data de Criação",
+                    details: "Detalhes",
+                    actions: "Ações",
+                    toggle_details: "Exibir/Ocultar",
+                    description_label: "Descrição:",
+                    location_label: "Localidade:",
+                    solicitante_label: "Solicitante:",
+                    anexo_label: "Anexo:",
+                    status_label: "Status:",
+                    responsible_label: "Responsável:",
+                    solution_label: "Solução:",
+                    deadline_label: "Prazo Limite:",
+                    time_remaining_label: "Tempo Restante:",
+                    attendance_time_label: "Tempo em Atendimento:",
+                    total_attendance_time_label: "Tempo Total do Chamado:",
+                    no_tickets: "Nenhum chamado encontrado para a unidade {{ unidade }}."
+                },
+                priorities: {
+                    alta: "Alta",
+                    media: "Média",
+                    baixa: "Baixa"
+                },
+                statuses: {
+                    pendente: "Pendente",
+                    em_atendimento: "Em Atendimento",
+                    concluido: "Concluído"
+                }
+            },
+            en: {
+                title: "Tickets - {{ unidade }}",
+                subtitle: "Tickets - {{ unidade }}",
+                nav: {
+                    home: "Home",
+                    my_tickets: "My Tickets",
+                    logout: "Logout"
+                },
+                table: {
+                    id: "ID",
+                    title: "Title",
+                    solicitante: "Requester",
+                    priority: "Priority",
+                    email: "Email",
+                    anexo: "Attachment",
+                    view_anexo: "View",
+                    status: "Status",
+                    responsible: "Responsible",
+                    created_at: "Created At",
+                    details: "Details",
+                    actions: "Actions",
+                    toggle_details: "Show/Hide",
+                    description_label: "Description:",
+                    location_label: "Location:",
+                    solicitante_label: "Requester:",
+                    anexo_label: "Attachment:",
+                    status_label: "Status:",
+                    responsible_label: "Responsible:",
+                    solution_label: "Solution:",
+                    deadline_label: "Deadline:",
+                    time_remaining_label: "Time Remaining:",
+                    attendance_time_label: "Time in Progress:",
+                    total_attendance_time_label: "Total Ticket Time:",
+                    no_tickets: "No tickets found for the unit {{ unidade }}."
+                },
+                priorities: {
+                    alta: "High",
+                    media: "Medium",
+                    baixa: "Low"
+                },
+                statuses: {
+                    pendente: "Pending",
+                    em_atendimento: "In Progress",
+                    concluido: "Completed"
+                }
+            }
+        };
+
+        // Função para aplicar traduções
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations[lang];
+                keys.forEach(k => value = value[k]);
+                element.textContent = value;
+            });
+            document.title = translations[lang].title.replace('{{ unidade }}', '{{ unidade }}');
+            document.documentElement.lang = lang;
+
+            // Atualizar prioridades
+            document.querySelectorAll('.chamados-table td[class^="prioridade-"]').forEach(td => {
+                const prioridadeClass = td.className.split(' ')[0].replace('prioridade-', '');
+                td.textContent = translations[lang].priorities[prioridadeClass] || td.textContent;
+            });
+
+            // Atualizar status
+            document.querySelectorAll('.chamados-table td[class^="status-"]').forEach(td => {
+                const statusClass = td.className.split(' ')[0].replace('status-', '');
+                td.textContent = translations[lang].statuses[statusClass] || (lang === 'pt' ? 'Pendente' : 'Pending');
+            });
+
+            // Atualizar "Não atribuído" no responsável
+            document.querySelectorAll('.chamado-row td:nth-child(8)').forEach(td => {
+                if (td.textContent === 'Não atribuído' || td.textContent === 'Not assigned') {
+                    td.textContent = lang === 'pt' ? 'Não atribuído' : 'Not assigned';
+                }
+            });
+
+            // Atualizar textos de solução e anexo
+            document.querySelectorAll('.descricao td').forEach(td => {
+                const solutionText = td.querySelector('p[data-i18n="table.solution_label"] + p');
+                if (solutionText && (solutionText.textContent === 'Não especificada' || solutionText.textContent === 'Not specified')) {
+                    solutionText.textContent = lang === 'pt' ? 'Não especificada' : 'Not specified';
+                }
+                const anexoText = td.querySelector('p[data-i18n="table.anexo_label"] + p');
+                if (anexoText && (anexoText.textContent === 'Nenhum' || anexoText.textContent === 'None')) {
+                    anexoText.textContent = lang === 'pt' ? 'Nenhum' : 'None';
+                }
+            });
+        }
+
+        // Função para atualizar o toggle
+        function updateLanguageToggle(lang) {
+            const toggle = document.getElementById('language-toggle');
+            toggle.checked = lang === 'en';
+        }
+
+        // Carregar idioma salvo ou padrão (pt)
+        const savedLang = localStorage.getItem('language') || 'pt';
+        applyTranslations(savedLang);
+        updateLanguageToggle(savedLang);
+
+        // Evento de mudança no toggle
+        document.getElementById('language-toggle').addEventListener('change', (e) => {
+            const lang = e.target.checked ? 'en' : 'pt';
+            localStorage.setItem('language', lang);
+            applyTranslations(lang);
+            updateLanguageToggle(lang);
+        });
+
+        // Função para exibir/ocultar descrição
+        function toggleDescricao(id) {
+            const descricao = document.getElementById(`descricao-${id}`);
+            if (descricao) {
+                const isVisible = descricao.style.display !== 'none';
+                descricao.style.display = isVisible ? 'none' : 'table-row';
+                const button = document.querySelector(`.chamado-row td .toggle-descricao[onclick="toggleDescricao(${id})"]`);
+                button.textContent = translations[localStorage.getItem('language') || 'pt'].table.toggle_details.split('/')[isVisible ? 0 : 1];
+            } else {
+                console.error(`Elemento com ID descricao-${id} não encontrado.`);
+            }
+        }
+
+        // Função para controlar o cronômetro
+        function controlTimer(chamadoId, action) {
+            fetch(`/controlar_cronometro/${chamadoId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=${action}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const button = document.querySelector(`#descricao-${chamadoId} .timer-btn`);
+                    const lang = localStorage.getItem('language') || 'pt';
+                    button.textContent = action === 'pause' ? (lang === 'pt' ? 'Iniciar' : 'Start') : (lang === 'pt' ? 'Pausar' : 'Pause');
+                } else {
+                    alert(data.error || (lang === 'pt' ? 'Erro ao controlar o cronômetro.' : 'Error controlling the timer.'));
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert(lang === 'pt' ? 'Erro ao controlar o cronômetro.' : 'Error controlling the timer.');
+            });
+        }
+
+        // Atualizar cronômetros e tempos
+        document.addEventListener('DOMContentLoaded', () => {
+            // Atualizar tempo em atendimento
+            document.querySelectorAll('.chamados-table .descricao [id^="timer-"]').forEach(timer => {
+                const chamadoId = timer.id.replace('timer-', '');
+                const chamadoRow = document.querySelector(`#descricao-${chamadoId}`);
+                const statusElement = chamadoRow.querySelector('.detail-box:nth-child(5) p');
+                const isConcluido = statusElement && (statusElement.textContent === 'Concluído' || statusElement.textContent === 'Completed');
+                if (chamadoRow.querySelector('.timer-controls') && !isConcluido) {
+                    let seconds = parseInt(timer.textContent);
+                    timer.textContent = formatTime(seconds);
+                    setInterval(() => {
+                        if (!chamadoRow.querySelector('.timer-btn')?.textContent.includes('Iniciar') && !chamadoRow.querySelector('.timer-btn')?.textContent.includes('Start')) {
+                            seconds++;
+                            timer.textContent = formatTime(seconds);
+                        }
+                    }, 1000);
+                } else {
+                    timer.textContent = formatTime(parseInt(timer.textContent));
+                }
+            });
+
+            // Atualizar tempo restante
+            document.querySelectorAll('.chamados-table .descricao [id^="tempo-restante-"]').forEach(tempoRestante => {
+                const chamadoId = tempoRestante.id.replace('tempo-restante-', '');
+                const chamadoRow = document.querySelector(`#descricao-${chamadoId}`);
+                const statusElement = chamadoRow.querySelector('.detail-box:nth-child(5) p');
+                const isConcluido = statusElement && (statusElement.textContent === 'Concluído' || statusElement.textContent === 'Completed');
+                if (!isConcluido) {
+                    let seconds = parseInt(tempoRestante.textContent);
+                    tempoRestante.textContent = formatTime(seconds);
+                    setInterval(() => {
+                        fetch(`/get_tempo_restante/${chamadoId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.tempo_restante !== undefined) {
+                                    seconds = data.tempo_restante;
+                                    tempoRestante.textContent = formatTime(seconds);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Erro ao atualizar tempo restante:', error);
+                            });
+                    }, 1000);
+                } else {
+                    tempoRestante.textContent = formatTime(0);
+                }
+            });
+
+            // Atualizar tempo total do chamado
+            document.querySelectorAll('.chamados-table .descricao [id^="total-time-"]').forEach(totalTime => {
+                const chamadoId = totalTime.id.replace('total-time-', '');
+                const chamadoRow = document.querySelector(`#descricao-${chamadoId}`);
+                const statusElement = chamadoRow.querySelector('.detail-box:nth-child(5) p');
+                const isConcluido = statusElement && (statusElement.textContent === 'Concluído' || statusElement.textContent === 'Completed');
+                if (!isConcluido) {
+                    let seconds = parseInt(totalTime.textContent);
+                    totalTime.textContent = formatTime(seconds);
+                    setInterval(() => {
+                        fetch(`/get_tempo_total/${chamadoId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.tempo_total !== undefined) {
+                                    seconds = data.tempo_total;
+                                    totalTime.textContent = formatTime(seconds);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Erro ao atualizar tempo total:', error);
+                            });
+                    }, 1000);
+                } else {
+                    totalTime.textContent = formatTime(parseInt(totalTime.textContent));
+                }
+            });
+
+            // Mensagens Flash
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach((message) => {
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 5000);
+                const progressBar = message.querySelector('.flash-progress');
+                progressBar.style.animation = 'progress 5s linear forwards';
+            });
+        });
+
+        function closeFlash(messageId) {
+            const message = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (message) {
+                message.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

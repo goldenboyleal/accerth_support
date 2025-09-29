@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('pt') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Suporte TI Accerth</title>
+    <link rel="icon" type="image/png" href="/static/imagens/modelo-oficial-icon-accerth-removebg-preview (4).png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header class="top-bar">
+        <div class="logo-container">
+            <a href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='imagens/accerth.logo-removebg-preview (1).png') }}" alt="Logo Accerth" class="logo-img">
+            </a>
+        </div>
+        <nav class="top-links">
+            {% if user %}
+                <a href="{{ url_for('meus_chamados') }}" data-i18n="nav.chamados">Chamados</a>
+                {% if is_admin %}
+                    <a href="{{ url_for('ti') }}" data-i18n="nav.tiarea">Área de TI</a>
+                {% endif %}
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" data-i18n="nav.sobre">Sobre</a>
+                <a href="{{ url_for('logout') }}" data-i18n="nav.logout">Logout ({{ user }})</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" data-i18n="nav.login">Login</a>
+                <a href="#contato" data-i18n="nav.contato">Contato</a>
+                <a href="{{ url_for('sobre') }}" data-i18n="nav.sobre">Sobre</a>
+            {% endif %}
+        </nav>
+        <div class="right-container">
+            <div class="language-switcher">
+                <input type="checkbox" id="language-toggle" {{ 'checked' if lang == 'en' else '' }}>
+                <label for="language-toggle" class="toggle-switch">
+                    <span class="toggle-text pt">PT</span>
+                    <span class="toggle-text en">EN</span>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="site-link">
+                <a href="https://www.accerth.com" target="_blank" data-i18n="site_link">Acesse também: SITE ACCERTH</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mensagens Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if message in ['Login realizado com sucesso!', 'Você saiu com sucesso.', 'Login successful!', 'You have logged out successfully.'] %}
+                    <div class="flash-message {% if message in ['Você saiu com sucesso.', 'You have logged out successfully.'] %}flash-logout{% else %}flash-success{% endif %}" data-message-id="flash-{{ loop.index }}">
+                        <span class="flash-content">{{ message }}</span>
+                        <button class="flash-close" onclick="closeFlash('flash-{{ loop.index }}')"><i class="fas fa-times"></i></button>
+                        <div class="flash-progress"></div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Mensagem de login necessário -->
+    {% if not user %}
+    <div id="login-message" class="login-message">
+        <p data-i18n="login_message">É necessário fazer login para abrir um chamado.</p>
+        <a href="{{ url_for('login') }}" class="btn-login" data-i18n="login_button">Fazer Login</a>
+    </div>
+    {% endif %}
+
+    <!-- Carrossel -->
+    <section class="hero">
+        <div class="image-container">
+            <img src="{{ url_for('static', filename='imagens/1.jpg') }}" alt="Carrossel Accerth 1" class="background-image active" data-index="0">
+            <img src="{{ url_for('static', filename='imagens/2.jpg') }}" alt="Carrossel Accerth 2" class="background-image" data-index="1">
+            <img src="{{ url_for('static', filename='imagens/3.jpg') }}" alt="Carrossel Accerth 3" class="background-image" data-index="2">
+            <button class="carousel-btn prev"><i class="fas fa-chevron-left"></i></button>
+            <button class="carousel-btn next"><i class="fas fa-chevron-right"></i></button>
+            <div class="overlay">
+                <h2 data-i18n="carousel.title">Bem-vindo ao Suporte TI Accerth</h2>
+                <p data-i18n="carousel.subtitle">Soluções rápidas e eficientes para suas necessidades</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Departamentos -->
+    <section class="departamentos-container">
+        <div class="content-row">
+            <div class="departamentos-column">
+                <h2 class="subtitle" data-i18n="departments.title">Abrir um Chamado</h2>
+                <div class="departamentos">
+                    {% if user %}
+                        <a href="{{ url_for('abrir_chamado') }}" class="card ti">
+                    {% else %}
+                        <a href="javascript:void(0)" class="card ti disabled" onclick="showLoginMessage()">
+                    {% endif %}
+                        <div class="card-icon">
+                            <img src="{{ url_for('static', filename='imagens/TI 100X100.png') }}" alt="{{ 'Ícone de TI' if lang == 'pt' else 'TI Icon' }}">
+                        </div>
+                        <h3 data-i18n="departments.ti.title">TI</h3>
+                        <p data-i18n="departments.ti.description">Suporte Técnico de TI</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <div class="contatos" id="contato">
+                <h3 data-i18n="footer.contact.title">Contato</h3>
+                <p><i class="fas fa-map-marker-alt"></i> <span data-i18n="footer.contact.address">R. José Rosé Bonifácio, 1050, Todos os Santos, RJ</span></p>
+                <p><i class="fas fa-phone"></i> <span data-i18n="footer.contact.phone">(21) 99429-3841</span></p>
+                <p><i class="fas fa-envelope"></i> <span data-i18n="footer.contact.email">suporteti@accerth.com</span></p>
+            </div>
+            <div class="mapa">
+                <h3 data-i18n="footer.map.title">Localização</h3>
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3675.687164439799!2d-43.28665602386888!3d-22.888011979268345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x997d7ba7e8cc89%3A0x61691e3d1df4681b!2sCondom%C3%ADnio%20Dom%20Offices!5e0!3m2!1spt-BR!2sbr!4v1752067711429!5m2!1spt-BR!2sbr"
+                    width="100%" height="300" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+        </div>
+        <div class="rodape-copy">
+            <p data-i18n="footer.copyright">© 2025 Accerth - Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dicionário de traduções
+        const translations = {
+            pt: {
+                title: "Suporte TI Accerth",
+                site_link: "Acesse também: SITE ACCERTH",
+                nav: {
+                    chamados: "Chamados",
+                    tiarea: "Área de TI",
+                    contato: "Contato",
+                    sobre: "Sobre",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                login_message: "É necessário fazer login para abrir um chamado.",
+                login_button: "Fazer Login",
+                carousel: {
+                    title: "Bem-vindo ao Suporte TI Accerth",
+                    subtitle: "Soluções rápidas e eficientes para suas necessidades"
+                },
+                departments: {
+                    title: "Abrir um Chamado",
+                    ti: { title: "TI", description: "Suporte Técnico de TI" }
+                },
+                footer: {
+                    contact: {
+                        title: "Contato",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "suporteti@accerth.com"
+                    },
+                    map: {
+                        title: "Localização"
+                    },
+                    copyright: "© 2025 Accerth - Todos os direitos reservados."
+                }
+            },
+            en: {
+                title: "Accerth IT Support",
+                site_link: "Also access: ACCERTH WEBSITE",
+                nav: {
+                    chamados: "Tickets",
+                    tiarea: "IT Area",
+                    contato: "Contact",
+                    sobre: "About",
+                    login: "Login",
+                    logout: "Logout"
+                },
+                login_message: "You need to log in to open a ticket.",
+                login_button: "Log In",
+                carousel: {
+                    title: "Welcome to Accerth IT Support",
+                    subtitle: "Fast and efficient solutions for your needs"
+                },
+                departments: {
+                    title: "Open a Ticket",
+                    ti: { title: "IT", description: "IT Technical Support" }
+                },
+                footer: {
+                    contact: {
+                        title: "Contact",
+                        address: "R. José Rosé Bonifácio, 1050, Todos os Santos, RJ",
+                        phone: "(21) 99429-3841",
+                        email: "supportit@accerth.com"
+                    },
+                    map: {
+                        title: "Location"
+                    },
+                    copyright: "© 2025 Accerth - All rights reserved."
+                }
+            }
+        };
+
+        // Função para aplicar traduções
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations[lang];
+                keys.forEach(k => value = value[k]);
+                element.textContent = value;
+            });
+            // Atualizar atributos alt da imagem do card TI
+            document.querySelectorAll('.card.ti .card-icon img').forEach(img => {
+                img.alt = lang === 'pt' ? 'Ícone de TI' : 'TI Icon';
+            });
+            // Atualizar título da página
+            document.title = translations[lang].title;
+            // Atualizar idioma do HTML
+            document.documentElement.lang = lang;
+        }
+
+        // Função para atualizar o toggle
+        function updateLanguageToggle(lang) {
+            const toggle = document.getElementById('language-toggle');
+            toggle.checked = lang === 'en';
+        }
+
+        // Carregar idioma salvo ou padrão (pt)
+        const savedLang = localStorage.getItem('language') || 'pt';
+        applyTranslations(savedLang);
+        updateLanguageToggle(savedLang);
+
+        // Evento de mudança no toggle
+        document.getElementById('language-toggle').addEventListener('change', (e) => {
+            const lang = e.target.checked ? 'en' : 'pt';
+            localStorage.setItem('language', lang);
+            applyTranslations(lang);
+            updateLanguageToggle(lang);
+        });
+
+        // Carrossel
+        const imagens = [
+            "/static/imagens/1.jpg",
+            "/static/imagens/2.jpg",
+            "/static/imagens/3.jpg"
+        ];
+        const carouselImages = document.querySelectorAll('.background-image');
+        let index = 0;
+        let intervalId;
+
+        function trocarImagem() {
+            carouselImages[index].classList.remove('active');
+            index = (index + 1) % imagens.length;
+            carouselImages[index].classList.add('active');
+        }
+
+        function prevImage() {
+            carouselImages[index].classList.remove('active');
+            index = (index - 1 + imagens.length) % imagens.length;
+            carouselImages[index].classList.add('active');
+            resetInterval();
+        }
+
+        function nextImage() {
+            trocarImagem();
+            resetInterval();
+        }
+
+        function resetInterval() {
+            clearInterval(intervalId);
+            intervalId = setInterval(trocarImagem, 4000); // Intervalo de 4s
+        }
+
+        // Iniciar o carrossel imediatamente
+        intervalId = setInterval(trocarImagem, 4000);
+        setTimeout(trocarImagem, 4000); // Primeira transição após 4s
+
+        // Pausar o carrossel ao passar o mouse
+        document.querySelector('.image-container').addEventListener('mouseenter', () => {
+            clearInterval(intervalId);
+        });
+
+        // Retomar o carrossel ao sair o mouse
+        document.querySelector('.image-container').addEventListener('mouseleave', () => {
+            intervalId = setInterval(trocarImagem, 4000);
+        });
+
+        // Eventos dos botões de navegação
+        document.querySelector('.carousel-btn.prev').addEventListener('click', prevImage);
+        document.querySelector('.carousel-btn.next').addEventListener('click', nextImage);
+
+        // Mensagem de Login Necessário
+        function showLoginMessage() {
+            const message = document.getElementById('login-message');
+            message.style.display = 'block';
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        // Mensagens Flash
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach((message) => {
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 5000);
+                const progressBar = message.querySelector('.flash-progress');
+                progressBar.style.animation = 'progress 5s linear forwards';
+            });
+        });
+
+        function closeFlash(messageId) {
+            const message = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (message) {
+                message.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('pt') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Área de TI - Suporte TI Accerth</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='imagens/modelo-oficial-icon-accerth-removebg-preview (4).png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ti.css') }}?v=4.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" onload="this.media='all'" onerror="this.href='{{ url_for('static', filename='fontawesome/css/all.min.css') }}'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="{{ url_for('static', filename='imagens/accerth.logo-removebg-preview (1).png') }}" alt="Accerth Logo" class="logo">
+        </div>
+        <div class="sidebar-content">
+            <nav>
+                <ul>
+                    <li><a href="#cadastros" data-i18n="sidebar.cadastros" class="{% if request.endpoint == 'cadastros' %}active{% endif %}">Cadastros gerais</a></li>
+                    <li class="collapsible">
+                        <a href="#" onclick="toggleSubmenu(this); return false;" data-i18n="sidebar.inventory" aria-label="Expandir menu de inventário">Inventário <i class="fas fa-chevron-right arrow"></i></a>
+                        <ul class="submenu">
+                            <li><a href="{{ url_for('inventory') }}" data-i18n="sidebar.inventory_notebooks" class="{% if request.endpoint == 'inventory' %}active{% endif %}" aria-label="Notebooks">Notebooks</a></li>
+                            <li><a href="{{ url_for('monitores') }}" data-i18n="sidebar.inventory_monitores" class="{% if request.endpoint == 'monitores' %}active{% endif %}" aria-label="Monitores">Monitores</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Botão de Toggle da Sidebar -->
+    <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Fechar menu lateral">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <span data-i18n="header.welcome">Bem-vindo, {{ user }}!</span>
+            <div class="header-right">
+                <a href="{{ url_for('logout') }}" data-i18n="header.logout" aria-label="Sair do sistema">Sair</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mensagens Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="notification {{ 'error' if category == 'error' else 'success' }}" data-message-id="flash-{{ loop.index }}">
+                    <div class="notification-content">
+                        <span>{{ message }}</span>
+                        <button class="notification-close" onclick="closeFlash('flash-{{ loop.index }}')" aria-label="Fechar notificação">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="progress-bar"></div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content" id="cadastros">
+        <section class="section">
+            <h2 class="subtitle" data-i18n="cadastros.title">Cadastros gerais</h2>
+
+            <!-- Cadastro de Unidades -->
+            <div class="cadastro-section">
+                <h3 data-i18n="cadastros.units.title">Cadastro de Unidades</h3>
+                <form action="{{ url_for('register_unit') }}" method="POST" class="cadastro-form">
+                    <div class="form-group">
+                        <label for="unit_name" data-i18n="cadastros.units.name">Nome da Unidade</label>
+                        <input type="text" id="unit_name" name="unit_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unit_password" data-i18n="cadastros.units.password">Senha</label>
+                        <input type="password" id="unit_password" name="unit_password" required>
+                    </div>
+                    <button type="submit" class="btn" data-i18n="cadastros.units.submit">Cadastrar Unidade</button>
+                </form>
+
+                <!-- Lista de Unidades -->
+                <h4 data-i18n="cadastros.units.list">Unidades Cadastradas</h4>
+                {% if units %}
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="cadastros.units.name">Nome da Unidade</th>
+                                    <th data-i18n="cadastros.units.actions">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="units-table-body">
+                                <!-- Preenchido via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p data-i18n="cadastros.units.empty">Nenhuma unidade cadastrada.</p>
+                {% endif %}
+            </div>
+
+            <!-- Cadastro de Usuários -->
+            <div class="cadastro-section">
+                <h3 data-i18n="cadastros.users.title">Cadastro de Usuários</h3>
+                <form action="{{ url_for('register_user') }}" method="POST" class="cadastro-form">
+                    <div class="form-group">
+                        <label for="user_name" data-i18n="cadastros.users.name">Nome do Usuário</label>
+                        <input type="text" id="user_name" name="user_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user_password" data-i18n="cadastros.users.password">Senha</label>
+                        <input type="password" id="user_password" name="user_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="is_admin" data-i18n="cadastros.users.is_admin">Administrador</label>
+                        <input type="checkbox" id="is_admin" name="is_admin">
+                    </div>
+                    <button type="submit" class="btn" data-i18n="cadastros.users.submit">Cadastrar Usuário</button>
+                </form>
+
+                <!-- Lista de Usuários -->
+                <h4 data-i18n="cadastros.users.list">Usuários Cadastrados</h4>
+                {% if users %}
+                    <ul class="cadastro-list">
+                        {% for user in users %}
+                            <li>{{ user.username }} ({{ user.unidade }}) {% if user.is_admin %} - Administrador {% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p data-i18n="cadastros.users.empty">Nenhum usuário cadastrado.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Edição de Unidade -->
+    <div id="editUnitModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editUnitModal')">&times;</span>
+            <h2 data-i18n="cadastros.units.edit.title">Editar Unidade</h2>
+            <form id="editUnitForm">
+                <input type="hidden" id="editUnitId">
+                <div class="form-group">
+                    <label for="editUnitName" data-i18n="cadastros.units.name">Nome da Unidade</label>
+                    <input type="text" id="editUnitName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editUnitPassword" data-i18n="cadastros.units.password">Nova Senha (opcional)</label>
+                    <input type="password" id="editUnitPassword">
+                </div>
+                <button type="submit" class="btn" data-i18n="cadastros.units.submit">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="deleteUnitModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('deleteUnitModal')">&times;</span>
+            <h2 data-i18n="cadastros.units.delete.title">Confirmar Exclusão</h2>
+            <p data-i18n="cadastros.units.delete.confirm">Tem certeza que deseja excluir esta unidade?</p>
+            <button id="confirmDeleteUnit" class="btn btn-danger" data-i18n="cadastros.units.delete.confirm_button">Confirmar</button>
+            <button id="cancelDeleteUnit" class="btn btn-secondary" data-i18n="cadastros.units.delete.cancel_button">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // Dicionário de traduções
+        const translations = {
+            pt: {
+                title: "Área de TI - Suporte TI Accerth",
+                header: {
+                    welcome: "Bem-vindo",
+                    logout: "Sair"
+                },
+                sidebar: {
+                    cadastros: "Cadastros gerais",
+                    inventory: "Inventário",
+                    inventory_notebooks: "Notebooks",
+                    inventory_monitores: "Monitores"
+                },
+                cadastros: {
+                    title: "Cadastros gerais",
+                    units: {
+                        title: "Cadastro de Unidades",
+                        name: "Nome da Unidade",
+                        password: "Senha",
+                        submit: "Cadastrar Unidade",
+                        list: "Unidades Cadastradas",
+                        empty: "Nenhuma unidade cadastrada.",
+                        edit: {
+                            title: "Editar Unidade",
+                            submit: "Salvar"
+                        },
+                        delete: {
+                            title: "Confirmar Exclusão",
+                            confirm: "Tem certeza que deseja excluir esta unidade?",
+                            confirm_button: "Confirmar",
+                            cancel_button: "Cancelar"
+                        },
+                        actions: "Ações",
+                        edit_button: "Editar",
+                        delete_button: "Excluir"
+                    },
+                    users: {
+                        title: "Cadastro de Usuários",
+                        name: "Nome do Usuário",
+                        password: "Senha",
+                        is_admin: "Administrador",
+                        submit: "Cadastrar Usuário",
+                        list: "Usuários Cadastrados",
+                        empty: "Nenhum usuário cadastrado."
+                    }
+                }
+            },
+            en: {
+                title: "IT Area - Accerth IT Support",
+                header: {
+                    welcome: "Welcome",
+                    logout: "Logout"
+                },
+                sidebar: {
+                    cadastros: "General Registrations",
+                    inventory: "Inventory",
+                    inventory_notebooks: "Notebooks",
+                    inventory_monitores: "Monitors"
+                },
+                cadastros: {
+                    title: "General Registrations",
+                    units: {
+                        title: "Unit Registration",
+                        name: "Unit Name",
+                        password: "Password",
+                        submit: "Register Unit",
+                        list: "Registered Units",
+                        empty: "No units registered.",
+                        edit: {
+                            title: "Edit Unit",
+                            submit: "Save"
+                        },
+                        delete: {
+                            title: "Confirm Deletion",
+                            confirm: "Are you sure you want to delete this unit?",
+                            confirm_button: "Confirm",
+                            cancel_button: "Cancel"
+                        },
+                        actions: "Actions",
+                        edit_button: "Edit",
+                        delete_button: "Delete"
+                    },
+                    users: {
+                        title: "User Registration",
+                        name: "User Name",
+                        password: "Password",
+                        is_admin: "Administrator",
+                        submit: "Register User",
+                        list: "Registered Users",
+                        empty: "No users registered."
+                    }
+                }
+            }
+        };
+
+        // Função para aplicar traduções
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations[lang];
+                keys.forEach(k => value = value[k]);
+                element.textContent = value;
+            });
+            document.title = translations[lang].title;
+            document.documentElement.lang = lang;
+        }
+
+        // Carregar idioma salvo ou padrão (pt)
+        const savedLang = localStorage.getItem('language') || 'pt';
+        applyTranslations(savedLang);
+
+        // Alternar sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const header = document.querySelector('.header');
+            const toggleButton = document.getElementById('sidebar-toggle');
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+            header.classList.toggle('expanded');
+            if (sidebar.classList.contains('active')) {
+                toggleButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                toggleButton.setAttribute('aria-label', savedLang === 'pt' ? 'Abrir menu lateral' : 'Open sidebar');
+            } else {
+                toggleButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                toggleButton.setAttribute('aria-label', savedLang === 'pt' ? 'Fechar menu lateral' : 'Close sidebar');
+            }
+        }
+
+        // Alternar submenu
+        function toggleSubmenu(element) {
+            const submenu = element.nextElementSibling;
+            const arrow = element.querySelector('.arrow');
+            element.parentElement.classList.toggle('submenu-active');
+            submenu.style.maxHeight = submenu.style.maxHeight ? null : submenu.scrollHeight + 20 + 'px';
+            arrow.style.transform = submenu.style.maxHeight ? 'rotate(90deg)' : 'rotate(0deg)';
+        }
+
+        // Carregar unidades
+        let allUnits = [];
+        async function loadUnits() {
+            try {
+                const response = await fetch('/suportetiaccerth/units', { credentials: 'include' });
+                if (!response.ok) throw new Error('Erro ao carregar unidades');
+                allUnits = await response.json();
+                const tbody = document.getElementById('units-table-body');
+                tbody.innerHTML = '';
+                allUnits.forEach(unit => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${unit.unidade}</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="openEditUnitModal(${unit.id}, '${encodeURIComponent(unit.unidade)}')" data-i18n="cadastros.units.edit_button">Editar</button>
+                            <button class="btn btn-danger" onclick="openDeleteUnitModal(${unit.id})" data-i18n="cadastros.units.delete_button">Excluir</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                applyTranslations(savedLang);
+            } catch (error) {
+                console.error('Erro:', error);
+                showNotification(savedLang === 'pt' ? 'Erro ao carregar unidades.' : 'Error loading units.', 'error');
+            }
+        }
+
+        // Abrir modal de edição de unidade
+        function openEditUnitModal(id, unitName) {
+            document.getElementById('editUnitId').value = id;
+            document.getElementById('editUnitName').value = decodeURIComponent(unitName);
+            document.getElementById('editUnitPassword').value = '';
+            document.getElementById('editUnitModal').style.display = 'flex';
+        }
+
+        // Abrir modal de exclusão de unidade
+        function openDeleteUnitModal(id) {
+            deleteUnitId = id;
+            document.getElementById('deleteUnitModal').style.display = 'flex';
+        }
+
+        // Fechar modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Manipular envio do formulário de edição de unidade
+        document.getElementById('editUnitForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editUnitId').value;
+            const unitName = document.getElementById('editUnitName').value;
+            const unitPassword = document.getElementById('editUnitPassword').value;
+
+            try {
+                const response = await fetch('/suportetiaccerth/unit/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ id, unit_name: unitName, unit_password: unitPassword })
+                });
+                if (!response.ok) throw new Error('Erro ao atualizar unidade');
+                closeModal('editUnitModal');
+                showNotification(savedLang === 'pt' ? 'Unidade atualizada com sucesso!' : 'Unit updated successfully!', 'success');
+                loadUnits();
+            } catch (error) {
+                console.error('Erro:', error);
+                showNotification(savedLang === 'pt' ? 'Erro ao atualizar unidade.' : 'Error updating unit.', 'error');
+            }
+        });
+
+        // Manipular exclusão de unidade
+        let deleteUnitId = null;
+        document.getElementById('confirmDeleteUnit').addEventListener('click', async () => {
+            try {
+                const response = await fetch(`/suportetiaccerth/unit/delete/${deleteUnitId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                if (!response.ok) throw new Error('Erro ao excluir unidade');
+                closeModal('deleteUnitModal');
+                showNotification(savedLang === 'pt' ? 'Unidade excluída com sucesso!' : 'Unit deleted successfully!', 'success');
+                loadUnits();
+            } catch (error) {
+                console.error('Erro:', error);
+                showNotification(savedLang === 'pt' ? 'Erro ao excluir unidade.' : 'Error deleting unit.', 'error');
+            }
+        });
+
+        document.getElementById('cancelDeleteUnit').addEventListener('click', () => {
+            closeModal('deleteUnitModal');
+        });
+
+        // Fechar modais ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                closeModal(e.target.id);
+            }
+        });
+
+        // Função para exibir notificações
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.dataset.messageId = `flash-${Date.now()}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <span>${message}</span>
+                    <button class="notification-close" onclick="closeFlash('${notification.dataset.messageId}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="progress-bar"></div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Mensagens Flash e inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashMessages = document.querySelectorAll('.notification');
+            flashMessages.forEach((message) => {
+                setTimeout(() => {
+                    message.remove();
+                }, 5000);
+                const progressBar = message.querySelector('.progress-bar');
+                progressBar.style.animation = 'progress 5s linear forwards';
+            });
+
+            // Inicializar submenus abertos
+            document.querySelectorAll('.collapsible.submenu-active').forEach(collapsible => {
+                const submenu = collapsible.querySelector('.submenu');
+                const arrow = collapsible.querySelector('.arrow');
+                submenu.style.maxHeight = submenu.scrollHeight + 20 + 'px';
+                arrow.style.transform = 'rotate(90deg)';
+            });
+
+            // Carregar unidades
+            loadUnits();
+        });
+
+        function closeFlash(messageId) {
+            const message = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (message) {
+                message.remove();
+            }
+        }
+    </script>
+</body>
+</html>
